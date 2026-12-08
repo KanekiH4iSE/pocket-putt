@@ -14,6 +14,17 @@ Single-file web app built on [three.js](https://threejs.org): open `index.html` 
 - **Level editor:** paint tiles on a grid, then play-test, save to "My levels" or share as a level code.
 - Scorecard with birdie/par/bogey labels, best scores saved in `localStorage`, procedural WebAudio sound.
 
+## What changed in v3
+
+- **First-shot coach:** an animated ring on your ball shows "Drag back from anywhere, then let go" until you take your first real shot.
+- **New-mechanic cards:** when a hole introduces something you haven't met yet (walls, island edge, bumpers, wind, boosters, ice, sand, water, black holes, repulsors, spinners, portals), a short card explains it before you play.
+- **"?" button** in the bottom bar lists every mechanic on the current hole.
+- **Aim feedback:** a label above the power bar shows the shot power, or "Let go here to cancel" when it's under 5%.
+- **Long aim guide** option in the menu: shows more of the predicted path, good for learning.
+- **Online:** the HUD shows the room code during play, and the lobby has a "Copy code" button.
+- **Version 3** marker at the bottom of the menu.
+- Five holes rebalanced using the simulated playtester (`src/playtest.mjs`): Skating Rink, Sand & Sea, Gravity Well, Spin Cycle and Black Hole Sun. The Gauntlet is now par 5.
+
 ## Controls
 
 | Action | Input |
@@ -32,6 +43,7 @@ src/app.html      page template: UI, rendering, game flow, multiplayer, editor
 src/phys.mjs      physics: tile collisions, spinners, wells, boosters, portals
 src/levels.mjs    the 18 built-in holes
 src/solve.mjs     brute-force shot solver that checks every hole is beatable
+src/playtest.mjs  simulated playtester: average strokes and hazards per hole with human-like aim error
 build.py          inlines phys.mjs and levels.mjs into src/app.html → index.html
 ```
 
@@ -40,6 +52,7 @@ build.py          inlines phys.mjs and levels.mjs into src/app.html → index.ht
 ```bash
 python3 build.py            # rebuild index.html
 node src/solve.mjs          # verify all holes (or: node src/solve.mjs 17 for one hole)
+node src/playtest.mjs       # simulated rounds per hole (args: angle error in degrees, power error, runs)
 python3 -m http.server      # then open http://localhost:8000
 ```
 

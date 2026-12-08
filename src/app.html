@@ -43,7 +43,12 @@ button:disabled{opacity:.4;cursor:default}
 .emotes button{background:color-mix(in srgb,var(--paper) 80%,transparent);font-size:14px;min-height:38px;padding:0 14px}
 .pw{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(260px,60vw);height:10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent);opacity:0;transition:opacity .15s}
 .pw.on{opacity:1}.pw i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--mint),var(--amber),var(--coral));width:0}
-.toast{position:fixed;left:50%;top:120px;transform:translate(-50%,-10px);background:var(--chip);color:var(--chipInk);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.pw span{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font:600 14px/1 Onest;font-variant-numeric:tabular-nums;white-space:nowrap;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--paper) 82%,transparent)}
+#coach{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;display:none}#coach.on{display:block}
+#coach i{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px #2a183850;animation:coach 1.8s ease-in-out infinite}
+#coach span{position:absolute;left:0;bottom:30px;transform:translateX(-50%);background:var(--chip);color:var(--chipInk);font:600 13px/1.2 Onest;padding:7px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 10px 30px -10px #2a183880}
+@keyframes coach{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(-48px,48px);opacity:1}85%,100%{transform:translate(-48px,48px);opacity:0}}
+.toast{z-index:10;position:fixed;left:50%;top:120px;transform:translate(-50%,-10px);background:var(--chip);color:var(--chipInk);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .tag{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -86,6 +91,12 @@ h2{font:500 18px Unbounded;margin:34px 0 12px}
 .lobby small{opacity:.65;margin-left:auto}
 .code{font:800 clamp(34px,7vw,52px)/1 Unbounded;letter-spacing:.06em}
 .note{font-size:14px;opacity:.8;max-width:46ch}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;font-size:15px;cursor:pointer;max-width:46ch}
+.chk input{flex:none;width:20px;height:20px;min-height:0;padding:0;margin:0;accent-color:var(--violet);cursor:pointer}
+.ver{font-size:13px;opacity:.6;margin:40px 0 0}
+.mech{list-style:none;margin:18px 0 22px;padding:0;display:grid;gap:12px}
+.mech li{display:flex;align-items:flex-start;gap:12px}.mech .sw{margin-top:2px}
+.mech b{display:block;font:500 15px/1.3 Unbounded}.mech div span{font-size:14px;opacity:.8}
 @media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}.holes{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{background:color-mix(in srgb,var(--s1) 88%,transparent)}.side{display:none}}
 /* editor */
 #editor{background:var(--paper);display:none;flex-direction:column}#editor.on{display:flex}
@@ -134,7 +145,7 @@ tr.par td{opacity:.6}
 td.u{color:#16a36a;font-weight:600}td.o{color:#d8344f}
 td.tot{font:500 14px Unbounded}
 textarea{width:100%;height:110px;resize:vertical;font-size:13px;word-break:break-all;margin:8px 0 12px}
-@media(prefers-reduced-motion:reduce){.toast,.pw{transition:none}.tag em{animation:none}}
+@media(prefers-reduced-motion:reduce){.toast,.pw{transition:none}.tag em{animation:none}#coach i{animation:none;transform:translate(-30px,30px)}}
 </style>
 </head>
 <body>
@@ -143,13 +154,15 @@ textarea{width:100%;height:110px;resize:vertical;font-size:13px;word-break:break
 <div class="tags" id="tags"></div>
 <div class="hud" id="hud"><div><div class="mark">Gravity Golf</div><div class="lvl" id="lvName"></div><div class="sub" id="lvSub"></div></div>
 <div class="score"><div class="big" id="strokes">0</div><div class="sub" id="par"></div><div class="turn" id="turn"></div><div class="side" id="side"></div></div></div>
-<div class="pw" id="pw"><i></i></div>
+<div class="pw" id="pw"><i></i><span id="aimTip"></span></div>
+<div id="coach"><i></i><span>Drag back from anywhere, then let go</span></div>
 <div class="emotes" id="emotes"><button data-e="Nice shot">Nice shot</button><button data-e="Oops">Oops</button><button data-e="So close">So close</button><button data-e="GG">GG</button></div>
 <nav class="bar" id="bar" aria-label="Controls">
 <button id="bMenu">Menu</button>
 <button id="bL" aria-label="Rotate camera left"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 3.5v5h5"/></svg></button>
 <button id="bR" aria-label="Rotate camera right"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8L20 8.5"/><path d="M20 3.5v5h-5"/></svg></button>
 <button id="bRe" aria-label="Restart hole"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></button>
+<button id="bHelp" aria-label="Mechanics on this hole">?</button>
 <button id="bCard">Card</button>
 <button id="bNext" hidden>Next hole</button>
 <button id="bS" aria-label="Sound"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
@@ -167,8 +180,10 @@ textarea{width:100%;height:110px;resize:vertical;font-size:13px;word-break:break
 </div>
 <h2>Course</h2>
 <div class="seg" id="mCourse"><button data-k="front" class="on">Front nine</button><button data-k="back">Back nine</button><button data-k="full">Full 18</button></div>
+<label class="chk"><input type="checkbox" id="mAssist">Long aim guide (shows more of the path, good for learning)</label>
 <h2>Practice a hole</h2><div class="holes" id="holes"></div><div class="total" id="total"></div>
 <h2>My levels</h2><div id="mine"></div>
+<p class="ver">Version 3</p>
 </div></section>
 
 <section class="screen panel" id="party"><div class="mwrap">
@@ -192,7 +207,7 @@ textarea{width:100%;height:110px;resize:vertical;font-size:13px;word-break:break
 <div class="row" style="margin-top:20px"><button class="ghost" id="oBack">Back</button></div>
 </div>
 <div id="oLobby" hidden>
-<p class="sub">Room code, share it with friends</p><div class="code" id="oCodeShow"></div>
+<p class="sub">Room code, share it with friends</p><div class="row"><div class="code" id="oCodeShow"></div><button class="ghost" id="oCopy">Copy code</button></div>
 <div class="lobby" id="oPeers"></div>
 <div id="oHost"><h2>Course</h2><div class="seg" id="oCourse"><button data-k="front" class="on">Front nine</button><button data-k="back">Back nine</button><button data-k="full">Full 18</button></div>
 <div class="row" style="margin-top:20px"><button class="cta" id="oStart">Start match</button><button class="ghost" id="oLeave">Leave room</button></div></div>
@@ -216,6 +231,12 @@ textarea{width:100%;height:110px;resize:vertical;font-size:13px;word-break:break
 <div class="screen dim" id="win"><div class="card">
 <h3 id="wName"></h3><div class="res" id="wRes"></div><p id="wTxt"></p>
 <div class="row"><button class="cta" id="wNext">Next hole</button><button class="ghost" id="wAgain">Replay hole</button></div>
+</div></div>
+
+<div class="screen dim" id="intro"><div class="card">
+<div class="res" id="iName" style="font-size:clamp(28px,6vw,40px)"></div><h3 id="iSub"></h3>
+<ul class="mech" id="iList"></ul>
+<div class="row"><button class="cta" id="iPlay">Play</button></div>
 </div></div>
 
 <div class="screen dim" id="cardS"><div class="card wide">
@@ -245,6 +266,18 @@ const CAP=10;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const rel=n=>n===0?'E':(n>0?'+'+n:'−'+(-n));
+const MECH=[['#','#fff3e4','Walls','Ricochet off them to bank shots around corners'],
+['.','#7a4569','Island edge','Roll off the side and you replay from where you hit, +1 stroke'],
+['o','#ff5d73','Bumper','Kicks the ball away harder than it arrived'],
+['><^v','#9aeacb','Wind','Pushes the ball the way the arrows drift'],
+['ewns','#3a2a55','Booster','Launches the ball fast in the arrow direction'],
+['=','#d8f3ff','Ice','Almost no friction, so the ball keeps sliding'],
+[':','#f3cf7d','Sand','Grabs the ball and slows it right down'],
+['~','#4aa8f0','Water','Splash in and you replay the shot, +1 stroke'],
+['g','#000000','Black hole','Pulls the ball in; touch the core and it costs a stroke'],
+['r','#34d6ff','Repulsor','Pushes the ball away from its centre'],
+['x','#ffffff','Spinner','A rotating bar that swats the ball aside'],
+['AaBbCc','#7a5cff','Portals','Roll into a ring and come out of its twin']];
 
 /* ---------- three ---------- */
 const canvas=$('#c');let renderer;
@@ -325,11 +358,22 @@ function loadHole(i){G.ci=i;G.L=norm(defOf(G.course[i]));G.t=0;G.turn=0;G.wait=f
 tyaw=yaw=Math.round(yaw/(Math.PI/4))*(Math.PI/4);zoom=1;build(G.L);const S=G.L.find('S');
 G.players.forEach(p=>{p.strokes=0;p.holed=false;p.tr=[];place(p,S)});
 balls.forEach((b,j)=>{if(j>=G.players.length)b.visible=false});G.players.forEach((p,j)=>ballMesh(j,p.col));
-hud();if(G.mode==='online')net.sendHole()}
+hud();if(G.mode==='online')net.sendHole();
+clearTimeout(introT);hide('intro');
+if(G.mode!=='menu'&&G.mode!=='online'){const L=G.L;introT=setTimeout(()=>{if(G.L!==L||!playing()||overlay())return;const seen=store.get('gg-seen',[]),fresh=onHole(L).filter(m=>!seen.includes(m[2]));
+ if(!fresh.length)return;store.set('gg-seen',[...seen,...fresh.map(m=>m[2])]);intro(fresh,'New on this hole')},350)}}
+let introT;
+function edgeOn(L){for(let r=0;r<L.H;r++)for(let c=0;c<L.W;c++){const t=L.g[r][c];if(t==='.'||t==='#')continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>L.at(c+a,r+b)==='.'))return true}return false}
+const onHole=L=>MECH.filter(([chs])=>chs==='.'?edgeOn(L):[...chs].some(ch=>L.g.some(row=>row.includes(ch))));
+function intro(list,sub){if(!list.length)return false;clearAim();$('#iName').textContent=G.L.n;$('#iSub').textContent=sub;
+$('#iList').innerHTML=list.map(([,col,name,txt])=>`<li><span class="sw" style="background:${col}"></span><div><b>${esc(name)}</b><span>${esc(txt)}</span></div></li>`).join('');
+$('#intro').classList.add('on');$('#iPlay').focus();return true}
+$('#iPlay').onclick=()=>hide('intro');
 function place(p,S){p.s={x:cx(G.L,S.c),z:cz(G.L,S.r),y:R,vx:0,vz:0,vy:0,mode:'still',still:0,lock:null,timer:0,sc:1};p.safe={x:p.s.x,z:p.s.z}}
 function hud(){const L=G.L,a=active();if(!L||!a)return;$('#lvName').textContent=L.n;$('#strokes').textContent=a.strokes;$('#par').textContent='Par '+L.p;
 const n=G.course.length,lab={solo:'Hole',party:'Hole',online:'Hole'}[G.mode];
-$('#lvSub').textContent=G.mode==='test'?'Test from the editor':G.mode==='custom'?'My level':G.mode==='practice'?'Practice':`${lab} ${G.ci+1} of ${n}, ${CNAME[G.ck]||''}`;
+$('#lvSub').textContent=G.mode==='test'?'Test from the editor':G.mode==='custom'?'My level':G.mode==='practice'?'Practice':G.mode==='online'?`Hole ${G.ci+1} of ${n}, room ${net.code}`:`${lab} ${G.ci+1} of ${n}, ${CNAME[G.ck]||''}`;
+$('#bHelp').hidden=G.mode==='menu';
 const t=$('#turn');t.innerHTML='';if(G.mode==='party'){const d=document.createElement('span');d.className='dot';d.style.background=a.col;const s=document.createElement('span');s.textContent=a.name+"'s turn";t.append(d,s)}
 $('#bMenu').textContent=G.mode==='test'?'Editor':'Menu';$('#bRe').hidden=G.mode==='party'||G.mode==='online';$('#bCard').hidden=!['solo','party','online'].includes(G.mode);
 $('#emotes').classList.toggle('on',G.mode==='online');side()}
@@ -340,7 +384,7 @@ const mk=(name,col,card,strokes,done,me)=>{const total=card.reduce((a,v)=>a+(v||
 if(G.mode==='online'){const out=[mk(G.players[0].name,G.players[0].col,G.players[0].card,G.players[0].strokes,G.players[0].holed,true)];for(const p of net.others()){const q=p.presence;out.push(mk(q.n,COLORS[q.c]||'#fff',q.cd,q.h===G.ci?q.st:0,q.h===G.ci&&q.dn,false))}return out}
 return G.players.map(p=>mk(p.name,p.col,p.card,p.strokes,p.holed,false))}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2000)}
-const overlay=()=>['win','cardS','modal'].some(id=>$('#'+id).classList.contains('on'));
+const overlay=()=>['win','cardS','modal','intro'].some(id=>$('#'+id).classList.contains('on'));
 const playing=()=>G.mode!=='menu'&&!['menu','party','online','editor'].some(id=>$('#'+id).classList.contains('on'));
 function penalty(p,m){p.strokes++;Object.assign(p.s,{x:p.safe.x,z:p.safe.z,y:R,vx:0,vz:0,vy:0,mode:'still',still:0,lock:null,sc:1});p.tr=[];hud();if(p===active()||G.mode!=='online')toast((G.mode==='party'?p.name+': ':'')+m+', +1 stroke')}
 function onEv(p,ev){for(const[e,a,b]of ev){
@@ -391,15 +435,17 @@ const hide=id=>$('#'+id).classList.remove('on');
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-R),v3=new THREE.Vector3();
 function gp(e){const r=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);return ray.ray.intersectPlane(plane,v3)?{x:v3.x,z:v3.z}:null}
 const canShoot=()=>{const a=active();return playing()&&!overlay()&&a&&!a.holed&&a.s.mode==='still'&&!G.wait&&!G.holeDone};
-canvas.addEventListener('pointerdown',e=>{if(!canShoot()||e.button>0)return;const p=gp(e);if(!p)return;G.aim={x:p.x,z:p.z,pw:0,dx:0,dz:0};canvas.setPointerCapture(e.pointerId);$('#pw').classList.add('on')});
+canvas.addEventListener('pointerdown',e=>{if(!canShoot()||e.button>0)return;const p=gp(e);if(!p)return;G.aim={x:p.x,z:p.z,pw:0,dx:0,dz:0};canvas.setPointerCapture(e.pointerId);$('#pw i').style.width='0';$('#aimTip').textContent='Let go here to cancel';$('#pw').classList.add('on')});
 canvas.addEventListener('pointermove',e=>{if(!G.aim)return;const p=gp(e);if(!p)return;const dx=G.aim.x-p.x,dz=G.aim.z-p.z,l=Math.hypot(dx,dz);G.aim.pw=Math.min(1,l/2.6);if(l>1e-4){G.aim.dx=dx/l;G.aim.dz=dz/l}preview()});
 function clearAim(){G.aim=null;dots.count=0;ring.material.opacity=0;$('#pw').classList.remove('on')}
 canvas.addEventListener('pointerup',()=>{if(!G.aim)return;const a=G.aim;clearAim();if(a.pw<.05||!canShoot())return;
+if(!coached){coached=true;store.set('gg-coached',true)}
 const p=active(),s=p.s;p.safe={x:s.x,z:s.z};s.vx=a.dx*a.pw*MAXV;s.vz=a.dz*a.pw*MAXV;s.mode='roll';s.still=0;p.strokes++;if(G.mode==='party')G.wait=true;hud();SFX.hit(a.pw);if(G.mode==='online')net.sendBall(true)});
 canvas.addEventListener('pointercancel',clearAim);
 const mtx=new THREE.Matrix4();
-function preview(){const a=G.aim,s=active().s;$('#pw i').style.width=a.pw*100+'%';
-const q={...s,vx:a.dx*a.pw*MAXV,vz:a.dz*a.pw*MAXV,mode:'roll',still:0},lim=1.2+a.pw*2.6;let px=q.x,pz=q.z,run=0,n=0,acc=0,t=G.t;
+let coached=store.get('gg-coached',false),assist=store.get('gg-assist',false);
+function preview(){const a=G.aim,s=active().s;$('#pw i').style.width=a.pw*100+'%';$('#aimTip').textContent=a.pw<.05?'Let go here to cancel':Math.round(a.pw*100)+'% power';
+const q={...s,vx:a.dx*a.pw*MAXV,vz:a.dz*a.pw*MAXV,mode:'roll',still:0},lim=assist?2.4+a.pw*7:1.2+a.pw*2.6;let px=q.x,pz=q.z,run=0,n=0,acc=0,t=G.t;
 for(let i=0;i<900&&q.mode==='roll'&&n<60;i++){step(q,G.L,STEP,[],t);t+=STEP;const d=Math.hypot(q.x-px,q.z-pz);run+=d;acc+=d;px=q.x;pz=q.z;
  if(acc>.17){acc=0;const sc=1-run/lim*.65;mtx.makeScale(sc,sc,sc).setPosition(q.x,R,q.z);dots.setMatrixAt(n++,mtx)}if(run>lim)break}
 dots.count=n;dots.instanceMatrix.needsUpdate=true;ring.material.color.set(active().col==='#ffffff'?'#ff5d73':active().col);ring.material.opacity=.25+a.pw*.6;ring.scale.setScalar(1+a.pw*.8)}
@@ -486,6 +532,7 @@ if(G.L){const live=playing();
   tc.set(p.col==='#ffffff'?'#fff6ec':p.col);p.tr.forEach((q,j)=>{if(tn>=200)return;const sc=(j+1)/p.tr.length;tm.makeScale(sc,sc,sc).setPosition(q[0],R*.7,q[1]);trail.setMatrixAt(tn,tm);trail.setColorAt(tn,tc);tn++})});
  trail.count=tn;trail.instanceMatrix.needsUpdate=true;if(trail.instanceColor)trail.instanceColor.needsUpdate=true;
  const a=active();if(a){ring.position.set(a.s.x,.01,a.s.z);const show=G.mode==='party'&&live&&canShoot()&&!G.aim;turnRing.material.opacity=show?.6+.3*Math.sin(T*5):0;turnRing.material.color.set(a.col);turnRing.position.set(a.s.x,.012,a.s.z);turnRing.scale.setScalar(1+.15*Math.sin(T*5))}
+ const co=$('#coach'),coOn=!coached&&!!a&&live&&canShoot()&&!G.aim;co.classList.toggle('on',coOn);if(coOn){const p=project(a.s.x,a.s.y,a.s.z);co.style.left=p.x+'px';co.style.top=p.y+'px'}
  for(const w of A.wind){const p=(T*.9+w.ph)%1;w.m.position.set(w.x+w.w[0]*(p-.5)*.8,.006,w.z+w.w[1]*(p-.5)*.8);w.m.material.opacity=Math.sin(p*Math.PI)*.8}
  for(const b of A.boost){b.m.material.opacity=.35+.65*Math.max(0,Math.sin(T*8-b.i*1.2))}
  for(const k in A.portal){const o=A.portal[k];o.t.rotation.y+=dt*1.6*o.sp;o.p=Math.max(0,o.p-dt*2.5);o.t.scale.setScalar(1+o.p*.35)}
@@ -534,10 +581,13 @@ $('#oStart').onclick=()=>{if(!net.r)return;const k=selCourse('#oCourse');net.me.
 $('#bMenu').onclick=()=>G.mode==='test'?openEditor():menu();
 $('#bL').onclick=()=>rotate(-1);$('#bR').onclick=()=>rotate(1);$('#bRe').onclick=()=>{if(playing()&&!['party','online'].includes(G.mode)){G.players[0].card[G.ci]=undefined;loadHole(G.ci)}};
 $('#bCard').onclick=()=>showCard(false);
+$('#bHelp').onclick=()=>{if(!G.L||!playing())return;if(!intro(onHole(G.L),'On this hole'))toast('Just you, the turf and the hole')};
+$('#mAssist').checked=assist;$('#mAssist').onchange=e=>{assist=e.target.checked;store.set('gg-assist',assist)};
+$('#oCopy').onclick=async()=>{try{await navigator.clipboard.writeText(net.code);toast('Code copied')}catch{toast('Room code: '+net.code)}};
 $('#bS').onclick=()=>{muted=!muted;store.set('gg-mute',muted);syncMute()};
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
  if($('#editor').classList.contains('on')){if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}return}
- if(e.key==='Escape'){for(const id of['modal','cardS'])if($('#'+id).classList.contains('on')){hide(id);return}}
+ if(e.key==='Escape'){for(const id of['modal','cardS','intro'])if($('#'+id).classList.contains('on')){hide(id);return}}
  if(!playing()||overlay())return;const k=e.key.toLowerCase();if(k==='q')rotate(-1);if(k==='e')rotate(1);if(k==='r')$('#bRe').click();if(k==='c'||k==='tab'){e.preventDefault();if(!$('#bCard').hidden)showCard(false)}});
 
 /* ---------- editor ---------- */
